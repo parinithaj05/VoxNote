@@ -1,0 +1,413 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f7fb;
+    color: #1e293b;
+}
+
+button, select, textarea {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 250px;
+    background: #172554;
+    color: white;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 55px;
+}
+
+.brand h2 {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.brand-icon {
+    font-size: 30px;
+}
+
+.menu-heading {
+    font-size: 11px;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    padding-left: 10px;
+}
+
+.nav-item {
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    text-align: left;
+    padding: 15px;
+    font-size: 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #2563eb;
+    color: white;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.sidebar-footer small {
+    color: #94a3b8;
+}
+
+/* Main content */
+
+.main-content {
+    flex: 1;
+    padding: 35px 45px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.topbar h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.topbar p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+/* Welcome */
+
+.welcome-card {
+    background: linear-gradient(120deg, #2563eb, #6366f1);
+    padding: 35px;
+    border-radius: 15px;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.welcome-card h1 {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.welcome-card p {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* Transcription card */
+
+.transcription-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.card-header p {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.card-header select {
+    padding: 11px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: white;
+}
+
+.recording-area {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 35px 15px;
+    text-align: center;
+    margin: 30px 0;
+}
+
+.mic-icon {
+    background: #dbeafe;
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    font-size: 30px;
+}
+
+.mic-icon.recording {
+    background: #fee2e2;
+}
+
+.recording-area h3 {
+    margin-bottom: 10px;
+}
+
+.recording-area p {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.record-button,
+.save-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.record-button:hover,
+.save-button:hover {
+    background: #1d4ed8;
+}
+
+.text-area-container label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.text-area-container textarea {
+    width: 100%;
+    height: 150px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 15px;
+    resize: vertical;
+    font-size: 14px;
+    outline: none;
+}
+
+.text-area-container textarea:focus {
+    border-color: #2563eb;
+}
+
+.text-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+}
+
+.text-footer span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* History */
+
+.history-header {
+    margin-bottom: 25px;
+}
+
+.history-header h3 {
+    margin-bottom: 8px;
+}
+
+.history-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.empty-state {
+    background: white;
+    padding: 80px 20px;
+    text-align: center;
+    border-radius: 15px;
+}
+
+.empty-state span {
+    font-size: 45px;
+}
+
+.empty-state h3 {
+    margin: 18px 0 10px;
+}
+
+.empty-state p {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.empty-state button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+}
+
+.history-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+}
+
+.history-card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.history-card p {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.delete-button {
+    border: none;
+    background: #fee2e2;
+    color: #dc2626;
+    padding: 8px 13px;
+    border-radius: 6px;
+}
+
+.history-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 180px;
+        padding: 20px 12px;
+    }
+
+    .main-content {
+        padding: 25px 15px;
+    }
+
+    .topbar {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .card-header {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 520px) {
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .brand {
+        margin-bottom: 20px;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+}
+
+.stop-button {
+    background: #dc2626;
+}
+
+.stop-button:hover {
+    background: #b91c1c;
+}
+
+.record-button:disabled,
+.save-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.history-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.edit-button {
+    border: none;
+    background: #dbeafe;
+    color: #2563eb;
+    padding: 8px 13px;
+    border-radius: 6px;
+}
+
+.edit-button:hover {
+    background: #bfdbfe;
+}
