@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import "./index.css";
 
-const API_URL = "http://localhost:5000/api/transcriptions";
+const API_URL = "https://voxnote-api.onrender.com/api/transcriptions";
 
 function App() {
     const [activePage, setActivePage] = useState("transcribe");
