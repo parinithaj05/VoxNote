@@ -8,11 +8,13 @@ function App() {
     const [transcription, setTranscription] = useState("");
     const [language, setLanguage] = useState("Auto Detect");
     const [isRecording, setIsRecording] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
     const [history, setHistory] = useState([]);
     const [loading, setLoading] = useState(false);
 
-    const recognitionRef = useRef(null);
-    const finalTranscriptRef = useRef("");
+    const mediaRecorderRef = useRef(null);
+    const audioChunksRef = useRef([]);
+    const streamRef = useRef(null);
 
     // Fetch transcription history
     const fetchTranscriptions = async () => {
@@ -31,83 +33,136 @@ function App() {
 
     useEffect(() => {
         fetchTranscriptions();
+
+        return () => {
+            if (mediaRecorderRef.current?.state === "recording") {
+                mediaRecorderRef.current.stop();
+            }
+
+            streamRef.current?.getTracks().forEach(track => track.stop());
+        };
     }, []);
 
     // Start recording
-    const startRecording = () => {
-        const SpeechRecognition =
-            window.SpeechRecognition ||
-            window.webkitSpeechRecognition;
-
-        if (!SpeechRecognition) {
-            alert("Please use Google Chrome for speech recognition.");
-            return;
-        }
-
-        const recognition = new SpeechRecognition();
-
-        recognition.continuous = true;
-        recognition.interimResults = true;
-
-        recognition.lang =
-            language === "Hindi" ? "hi-IN" : "en-IN";
-
-        recognition.onstart = () => {
-            setIsRecording(true);
-        };
-
-        recognition.onresult = (event) => {
-            let interimTranscript = "";
-            let finalTranscript = finalTranscriptRef.current;
-
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                const text = event.results[i][0].transcript;
-
-                if (event.results[i].isFinal) {
-                    finalTranscript += text + " ";
-                } else {
-                    interimTranscript += text;
-                }
-            }
-
-            finalTranscriptRef.current = finalTranscript;
-
-            setTranscription(finalTranscript + interimTranscript);
-        };
-
-        recognition.onerror = (event) => {
-            console.error("Speech recognition error:", event.error);
-
-            if (event.error !== "no-speech" && event.error !== "aborted") {
-                alert("Speech recognition error: " + event.error);
-            }
-        };
-
-        recognition.onend = () => {
-            setIsRecording(false);
-        };
-
-        recognitionRef.current = recognition;
-
-        finalTranscriptRef.current = "";
-        setTranscription("");
-
+    const startRecording = async () => {
         try {
-            recognition.start();
+            if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+                alert("Your browser does not support audio recording. Please use Google Chrome.");
+                return;
+            }
+
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: true
+            });
+
+            streamRef.current = stream;
+            audioChunksRef.current = [];
+
+            const supportedTypes = [
+                "audio/webm;codecs=opus",
+                "audio/webm",
+                "audio/mp4"
+            ];
+
+            const mimeType = supportedTypes.find(type =>
+                MediaRecorder.isTypeSupported(type)
+            );
+
+            const recorder = mimeType
+                ? new MediaRecorder(stream, { mimeType })
+                : new MediaRecorder(stream);
+
+            mediaRecorderRef.current = recorder;
+
+            recorder.ondataavailable = (event) => {
+                if (event.data && event.data.size > 0) {
+                    audioChunksRef.current.push(event.data);
+                }
+            };
+
+            recorder.onstop = async () => {
+                setIsRecording(false);
+                setIsProcessing(true);
+
+                const audioBlob = new Blob(audioChunksRef.current, {
+                    type: recorder.mimeType || "audio/webm"
+                });
+
+                stream.getTracks().forEach(track => track.stop());
+                streamRef.current = null;
+
+                try {
+                    if (audioBlob.size === 0) {
+                        throw new Error("No audio was recorded. Please try again.");
+                    }
+
+                    const formData = new FormData();
+
+                    const extension = audioBlob.type.includes("mp4")
+                        ? "mp4"
+                        : "webm";
+
+                    formData.append(
+                        "audio",
+                        audioBlob,
+                        `recording.${extension}`
+                    );
+
+                    formData.append("language", language);
+
+                    const response = await fetch(`${API_URL}/transcribe`, {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.message || "Transcription failed."
+                        );
+                    }
+
+                    setTranscription(result.transcription || "");
+
+                    if (!result.transcription?.trim()) {
+                        alert("No speech was detected. Please try recording again.");
+                    }
+
+                } catch (error) {
+                    console.error("Transcription error:", error);
+                    alert(error.message || "Unable to transcribe audio.");
+                } finally {
+                    setIsProcessing(false);
+                    mediaRecorderRef.current = null;
+                    audioChunksRef.current = [];
+                }
+            };
+
+            recorder.start();
+
+            setTranscription("");
+            setIsRecording(true);
+
         } catch (error) {
-            console.error(error);
-            setIsRecording(false);
+            console.error("Microphone error:", error);
+
+            if (error.name === "NotAllowedError") {
+                alert("Please allow microphone access in your browser.");
+            } else {
+                alert("Unable to access your microphone: " + error.message);
+            }
+
+            streamRef.current?.getTracks().forEach(track => track.stop());
+            streamRef.current = null;
         }
     };
 
     // Stop recording
     const stopRecording = () => {
-        if (recognitionRef.current) {
-            recognitionRef.current.stop();
-            recognitionRef.current = null;
+        if (mediaRecorderRef.current?.state === "recording") {
+            mediaRecorderRef.current.stop();
         }
-
-        setIsRecording(false);
     };
 
     // Save transcription to MySQL
@@ -141,7 +196,6 @@ function App() {
             alert("Transcription saved to MySQL successfully!");
 
             setTranscription("");
-            finalTranscriptRef.current = "";
 
             await fetchTranscriptions();
 
@@ -287,8 +341,8 @@ function App() {
                             <h1>Turn your voice into text.</h1>
 
                             <p>
-                                Speak naturally and watch your words
-                                appear as text.
+                                Speak naturally in Hindi, English,
+                                or a mixture of both.
                             </p>
                         </div>
 
@@ -298,13 +352,13 @@ function App() {
 
                                 <div>
                                     <h3>New Transcription</h3>
-                                    <p>Start speaking to generate text.</p>
+                                    <p>Speak naturally and let AI identify your language.</p>
                                 </div>
 
                                 <select
                                     value={language}
                                     onChange={(e) => setLanguage(e.target.value)}
-                                    disabled={isRecording}
+                                    disabled={isRecording || isProcessing}
                                 >
                                     <option>Auto Detect</option>
                                     <option>English</option>
@@ -322,16 +376,20 @@ function App() {
                                 <h3>
                                     {isRecording
                                         ? "Recording in progress..."
-                                        : "Ready to record"}
+                                        : isProcessing
+                                            ? "Detecting language and transcribing..."
+                                            : "Ready to record"}
                                 </h3>
 
                                 <p>
                                     {isRecording
-                                        ? "Speak clearly into your microphone."
-                                        : "Click below to start speaking."}
+                                        ? "Speak naturally. Click stop when finished."
+                                        : isProcessing
+                                            ? "Please wait while AI processes your audio."
+                                            : "Click below to start speaking."}
                                 </p>
 
-                                {!isRecording ? (
+                                {!isRecording && !isProcessing ? (
 
                                     <button
                                         className="record-button"
@@ -340,13 +398,22 @@ function App() {
                                         🎤 Start Recording
                                     </button>
 
-                                ) : (
+                                ) : isRecording ? (
 
                                     <button
                                         className="record-button stop-button"
                                         onClick={stopRecording}
                                     >
                                         ⏹ Stop Recording
+                                    </button>
+
+                                ) : (
+
+                                    <button
+                                        className="record-button"
+                                        disabled
+                                    >
+                                        Processing...
                                     </button>
 
                                 )}
@@ -360,10 +427,7 @@ function App() {
                                 <textarea
                                     placeholder="Your transcribed speech will appear here..."
                                     value={transcription}
-                                    onChange={(e) => {
-                                        setTranscription(e.target.value);
-                                        finalTranscriptRef.current = e.target.value;
-                                    }}
+                                    onChange={(e) => setTranscription(e.target.value)}
                                 />
 
                                 <div className="text-footer">
@@ -375,7 +439,7 @@ function App() {
                                     <button
                                         className="save-button"
                                         onClick={saveTranscription}
-                                        disabled={isRecording || loading}
+                                        disabled={isRecording || isProcessing || loading}
                                     >
                                         {loading
                                             ? "Saving..."
